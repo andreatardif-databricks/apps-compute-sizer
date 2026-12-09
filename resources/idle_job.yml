@@ -1,0 +1,49 @@
+resources:
+  jobs:
+    idle_stop:
+      name: ${var.app_name}-idle-stop
+      description: >-
+        Stops ${var.app_name} after ${var.idle_minutes} minutes without user activity
+        (app.auth logins + authenticated HTTP requests in app telemetry otel_logs, the same
+        app-access data App Analytics uses for viewers). Runs every 5 minutes.
+      max_concurrent_runs: 1
+      queue:
+        enabled: false
+      timeout_seconds: 14400
+      # Periodic, not table_update: a table trigger only fires on new otel_logs writes, so an
+      # app started with no visitors would never be stopped. Runs that find the app not ACTIVE
+      # exit immediately; max_concurrent_runs=1 skips ticks while a run is still waiting.
+      trigger:
+        pause_status: UNPAUSED
+        periodic:
+          interval: 5
+          unit: MINUTES
+      parameters:
+        - name: app_name
+          default: ${var.app_name}
+        - name: logs_table
+          default: ${var.catalog}.${var.telemetry_schema}.otel_logs
+        - name: idle_minutes
+          default: ${var.idle_minutes}
+        - name: poll_seconds
+          default: "60"
+      tasks:
+        - task_key: idle_stop
+          environment_key: default
+          spark_python_task:
+            python_file: ../jobs/idle_stop/main.py
+            parameters:
+              - --app-name
+              - "{{job.parameters.app_name}}"
+              - --logs-table
+              - "{{job.parameters.logs_table}}"
+              - --idle-minutes
+              - "{{job.parameters.idle_minutes}}"
+              - --poll-seconds
+              - "{{job.parameters.poll_seconds}}"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - databricks-sdk>=0.174.0

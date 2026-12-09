@@ -1,0 +1,27 @@
+bundle:
+  name: apps-compute-sizer
+
+include:
+  - resources/*.yml
+
+sync:
+  include:
+    - app/static/**   # Vite build output is gitignored; bundle sync must still upload it
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that will hold the telemetry schema (required)
+  telemetry_schema:
+    default: apps_compute_sizer
+  app_name:
+    default: apps-compute-sizer
+  lakebase_project:
+    default: apps-compute-sizer
+  idle_minutes:
+    default: "5"
+
+targets:
+  dev:
+    default: true
+    # Workspace comes from your CLI profile: `databricks bundle deploy -p <profile>`
+    # (or set workspace.host here).

@@ -1,0 +1,18 @@
+resources:
+  apps:
+    compute_sizer:
+      name: ${var.app_name}
+      description: Compare Databricks Apps compute sizes (doc-sourced data in Lakebase)
+      source_code_path: ../app
+      compute_size: MEDIUM
+      telemetry_export_destinations:
+        - unity_catalog:
+            logs_table: ${var.catalog}.${var.telemetry_schema}.otel_logs
+            metrics_table: ${var.catalog}.${var.telemetry_schema}.otel_metrics
+            traces_table: ${var.catalog}.${var.telemetry_schema}.otel_spans
+      resources:
+        - name: postgres
+          postgres:
+            branch: projects/${var.lakebase_project}/branches/production
+            database: projects/${var.lakebase_project}/branches/production/databases/databricks-postgres
+            permission: CAN_CONNECT_AND_CREATE

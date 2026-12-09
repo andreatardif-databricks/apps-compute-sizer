@@ -1,0 +1,5 @@
+resources:
+  postgres_projects:
+    compute_sizer_db:
+      project_id: ${var.lakebase_project}
+      display_name: Apps Compute Sizer

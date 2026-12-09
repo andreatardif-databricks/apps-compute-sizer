@@ -1,0 +1,6 @@
+resources:
+  schemas:
+    telemetry:
+      catalog_name: ${var.catalog}
+      name: ${var.telemetry_schema}
+      comment: Databricks Apps telemetry (otel_logs/metrics/spans) for ${var.app_name}

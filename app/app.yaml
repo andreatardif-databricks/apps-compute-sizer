@@ -1,0 +1,6 @@
+# Databricks Apps listens on $DATABRICKS_APP_PORT (system-env docs); command is exec'd
+# without a shell, so wrap it to expand the variable. 8000 is only a local fallback.
+command: ["sh", "-c", "exec gunicorn --preload --workers 2 --bind 0.0.0.0:${DATABRICKS_APP_PORT:-8000} wsgi:app"]
+env:
+  - name: LAKEBASE_BRANCH
+    value: "projects/apps-compute-sizer/branches/production"

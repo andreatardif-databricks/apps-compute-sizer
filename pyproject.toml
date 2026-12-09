@@ -1,0 +1,17 @@
+[project]
+name = "apps-compute-sizer"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "flask>=3.0",
+  "psycopg[binary]>=3.2",
+  "databricks-sdk>=0.174.0",
+  "gunicorn>=22",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["app", "jobs/idle_stop"]
+testpaths = ["tests"]
